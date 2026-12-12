@@ -1,0 +1,1774 @@
+{
+  "name": "Display images (reTerminal radar + Inkplate photo frame)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "id": "b235d1b0-d358-47a8-9771-da732b61f010",
+      "name": "Radar: every 10 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://radar.weather.gov/ridge/standard/KIND_0.gif",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "id": "1711b632-3266-4eb4-813e-c3f23df8883b",
+      "name": "Radar: download",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        128,
+        -256
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "operation": "multiStep",
+        "operations": {
+          "operations": [
+            {
+              "operation": "resize",
+              "width": 256,
+              "height": 256
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f08e849d-3e07-4475-ad50-75ce9d1954c9",
+      "name": "Radar: resize 256x256 PNG",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        352,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/share/n8n/display/radar_gray.png",
+        "options": {}
+      },
+      "id": "d9d5cffc-6d61-4a0e-9dc1-da5248966bee",
+      "name": "Radar: save",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        576,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "path": "display/radar_gray.png",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "446bb2d7-feeb-4dc3-908d-96324ebb49e9",
+      "name": "Radar: GET /display/radar_gray.png",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        96
+      ],
+      "webhookId": "12dec0f3-1f4a-57fa-af28-2dca7c6b287a"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/share/n8n/display/radar_gray.png",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "id": "060efd7f-8e1c-4ee2-9536-918a3febed77",
+      "name": "Radar: read",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        128,
+        96
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "image/png"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "max-age=60"
+              }
+            ]
+          }
+        }
+      },
+      "id": "6cf872ae-38d8-4180-89e8-80ea1f72d56f",
+      "name": "Radar: respond PNG",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "image not ready",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "aca7a6a5-3a52-4bda-aeca-a0ea4428ddf2",
+      "name": "Radar: respond 503",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "de4c0d82-4c63-5483-98d2-370c627e4e9c",
+              "leftValue": "={{ $binary.data !== undefined && $binary.data.fileSize !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "4c475421-f3c6-4f37-9150-40ae2915ebd1",
+      "name": "Radar: image present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        16
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 20
+            }
+          ]
+        }
+      },
+      "id": "38929d5d-bf34-4a4a-856b-e3e105cefe93",
+      "name": "Inkplate: every 20 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "path": "display/inkplate.png",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "6a0e1b0c-39bb-4f1f-8259-8189b903c8c1",
+      "name": "Inkplate: GET /display/inkplate.png",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        752
+      ],
+      "webhookId": "44442ffc-9984-527e-b660-8869c2df3a18"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/share/n8n/display/inkplate.png",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "id": "c74883d8-2692-4839-9033-c4c0f30256a7",
+      "name": "Inkplate: read",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        128,
+        752
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "image/png"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "max-age=60"
+              }
+            ]
+          }
+        }
+      },
+      "id": "e4c5fb40-7316-4ec2-8e04-fce5b47e7282",
+      "name": "Inkplate: respond PNG",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "image not ready",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "ccd4cd71-8ee1-4be5-9bca-cc3262ab05df",
+      "name": "Inkplate: respond 503",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e6f83332-5e43-5d0d-9323-2a193a1af354",
+              "leftValue": "={{ $binary.data !== undefined && $binary.data.fileSize !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f9f9e371-3422-494c-a990-59e47b4286d5",
+      "name": "Inkplate: image present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shuffled rotation without repeats until every photo has been shown.\n// New uploads are put at the front of the queue so they appear next.\nconst s = $getWorkflowStaticData('global');\ns.photos = s.photos || [];\ns.queue = (s.queue || []).filter(h => s.photos.includes(h));\nif (s.photos.length === 0) return [];           // nothing yet: keep current image\nif (s.queue.length === 0) {\n  let deck = s.photos.filter(h => h !== s.current);\n  if (deck.length === 0) deck = [...s.photos];\n  for (let i = deck.length - 1; i > 0; i--) {\n    const j = Math.floor(Math.random() * (i + 1));\n    [deck[i], deck[j]] = [deck[j], deck[i]];\n  }\n  s.queue = deck;\n}\nconst hash = s.queue.shift();\nreturn [{ json: { hash } }];"
+      },
+      "id": "ca7d1da6-dfcd-5cec-8e66-4f702c413f35",
+      "name": "Frame: pick next photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/share/n8n/frame/ready/{{ $json.hash }}.png",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "id": "5063c265-ed12-5e18-8b5f-99360f0174fb",
+      "name": "Frame: read prepared photo",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        352,
+        416
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "df6cf3e2-14d8-5fd2-9978-4132835adee9",
+              "leftValue": "={{ $binary.data !== undefined && $binary.data.fileSize !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "890e42a9-3600-52fa-9b53-cb4524c1fbd5",
+      "name": "Frame: photo file present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/share/n8n/display/inkplate.png",
+        "options": {}
+      },
+      "id": "3ba6a5eb-35fe-52da-a864-5db13b24f031",
+      "name": "Inkplate: publish inkplate.png",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        576,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\ns.current = $('Frame: pick next photo').first().json.hash;\ns.lastPublished = new Date().toISOString();\nreturn [{ json: { ...$('Frame: pick next photo').first().json, published: s.current } }];"
+      },
+      "id": "8118d07d-f181-55da-ba52-daf40cc20ea8",
+      "name": "Frame: remember published",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The prepared file is gone; drop it from the collection rather than fail forever.\nconst s = $getWorkflowStaticData('global');\nconst hash = $('Frame: pick next photo').first().json.hash;\nif (hash) {\n  s.photos = (s.photos || []).filter(h => h !== hash);\n  s.missing = [...(s.missing || []), hash].slice(-50);\n}\nreturn [];"
+      },
+      "id": "af3eb845-6280-5d66-9304-59f8098211a9",
+      "name": "Frame: forget missing photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The frame fetched inkplate.png; whatever was last published is now on the wall.\nconst s = $getWorkflowStaticData('global');\nif (s.current) { s.shown = s.current; s.lastFetched = new Date().toISOString(); }\nreturn $input.all();"
+      },
+      "id": "2121fea8-142a-50e4-bcb6-3e450a468e89",
+      "name": "Frame: note served photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "frame/upload",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "d7474cbf-9bc2-57bc-8c92-0ffdab0411e0",
+      "name": "Frame: POST /frame/upload",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        1100
+      ],
+      "webhookId": "42769a8a-46bb-5eef-b92f-5e4fac74f231",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Frame upload token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Accepts a raw image body (Shortcut \"Request Body: File\") or a multipart form.\nconst MAX = 30 * 1024 * 1024;\nconst item = $input.first();\nconst bin = item.binary || {};\nconst key = Object.keys(bin)[0];\nif (!key) return [{ json: { ok: false, error: 'No image was received.' } }];\nconst f = bin[key];\nconst len = Number((item.json.headers || {})['content-length'] || 0);\nif (len > MAX) return [{ json: { ok: false, error: 'That image is too large.' } }];\nconst mime = (f.mimeType || '').toLowerCase();\nconst ext = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png' }[mime];\nif (!ext) return [{ json: { ok: false, error: `Unsupported image type ${mime || 'unknown'}; the Shortcut should convert to JPEG.` } }];\nreturn [{ json: { ok: true, ext }, binary: { data: f } }];"
+      },
+      "id": "33aea871-6a9b-5e33-a8b0-cb8a1a03486f",
+      "name": "Frame: check upload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "49b0e542-9e81-5c60-ace0-70aa1ea1c3a8",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cd3c667d-292d-598c-8548-4a29c64c97da",
+      "name": "Frame: upload valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "6e5d13dc-1e7c-5535-9b81-d0568b32d5b7",
+      "name": "Frame: respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        1300
+      ]
+    },
+    {
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "dataPropertyName": "hash",
+        "encoding": "hex"
+      },
+      "id": "214204b8-d524-5ac3-a36d-925c25dcfeb7",
+      "name": "Frame: fingerprint",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        576,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nconst item = $input.first();\nconst hash = item.json.hash;\n// The hash node drops binary data, so reattach the upload from the check step.\nreturn [{ json: { ...item.json, duplicate: (s.photos || []).includes(hash) }, binary: $('Frame: check upload').first().binary }];"
+      },
+      "id": "44717f37-7cef-562d-ad0f-762ec0450b19",
+      "name": "Frame: already have it?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c41f5cee-e550-56a3-b53c-3848fa3eaaa7",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d902727e-9dd9-533b-9141-c0f6dcd3429f",
+      "name": "Frame: duplicate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, duplicate: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "42baf4c1-a5b5-51d3-b71a-7e761eae2690",
+      "name": "Frame: respond duplicate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/share/n8n/frame/originals/{{ $json.hash }}.{{ $json.ext }}",
+        "options": {}
+      },
+      "id": "8c84e570-0d7f-5fa0-9320-b05822523698",
+      "name": "Frame: save original",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "resize",
+        "width": 1600,
+        "height": 1200,
+        "resizeOption": "onlyIfLarger",
+        "options": {}
+      },
+      "id": "e06df857-c2ea-5d17-9263-b84fb73d49de",
+      "name": "Frame: fit inside 1600x1200",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "information",
+        "options": {}
+      },
+      "id": "3332a541-1c4e-5a4a-bf7d-e5c1bb7ff348",
+      "name": "Frame: measure",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// gm identify returns size.width/height of the fitted (already auto-oriented) image.\nconst item = $input.first();\nconst size = item.json.size || {};\nconst w = Number(size.width), h = Number(size.height);\nif (!w || !h) throw new Error('Could not read image size');\nreturn [{ json: { x: Math.floor((1600 - w) / 2), y: Math.floor((1200 - h) / 2), w, h }, binary: item.binary }];"
+      },
+      "id": "ec497aa2-b054-57ed-a548-4a971a4befee",
+      "name": "Frame: centre offsets",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1920,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "multiStep",
+        "dataPropertyName": "frame",
+        "operations": {
+          "operations": [
+            {
+              "operation": "create",
+              "backgroundColor": "#FFFFFF",
+              "width": 1600,
+              "height": 1200
+            },
+            {
+              "operation": "composite",
+              "dataPropertyNameComposite": "data",
+              "positionX": "={{ $json.x }}",
+              "positionY": "={{ $json.y }}"
+            }
+          ]
+        },
+        "options": {
+          "format": "png"
+        }
+      },
+      "id": "f37dd4f1-16e2-5096-8fe3-297fa9ac7ee7",
+      "name": "Frame: pad to 1600x1200 PNG",
+      "type": "n8n-nodes-base.editImage",
+      "typeVersion": 1,
+      "position": [
+        2144,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/share/n8n/frame/ready/{{ $('Frame: already have it?').first().json.hash }}.png",
+        "dataPropertyName": "frame",
+        "options": {}
+      },
+      "id": "7d2bc2f4-fe83-55b4-baba-c3629a6a3bfe",
+      "name": "Frame: save prepared photo",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        2368,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Only registered after the prepared file is safely on disk.\nconst s = $getWorkflowStaticData('global');\nconst hash = $('Frame: already have it?').first().json.hash;\ns.photos = s.photos || [];\nif (!s.photos.includes(hash)) s.photos.push(hash);\ns.queue = [hash, ...(s.queue || []).filter(h => h !== hash)];\ns.lastUpload = new Date().toISOString();\nreturn [{ json: { ok: true, total: s.photos.length } }];"
+      },
+      "id": "2cf5bbb5-17da-517a-b3ff-5b7f0378ad61",
+      "name": "Frame: add to rotation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "5a5f7ab0-634e-5c9f-820d-b3203c8b85a5",
+      "name": "Frame: respond added",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2816,
+        1100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "frame/remove-current",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "16314f97-5204-5e23-8d92-29bb16d40fce",
+      "name": "Frame: POST /frame/remove-current",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        1500
+      ],
+      "webhookId": "d5c4e5ce-301c-544f-a2e9-2cf9f17f0c46",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Frame upload token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Removes the photo the frame last downloaded. Files stay on disk (soft delete).\nconst s = $getWorkflowStaticData('global');\n// Only ever remove what the frame actually downloaded, so a double tap can't\n// delete a photo she hasn't seen yet.\nconst hash = s.shown;\nif (!hash || !(s.photos || []).includes(hash))\n  return [{ json: { ok: false, message: 'Already removed. The frame will change at its next refresh.' } }];\ns.photos = s.photos.filter(h => h !== hash);\ns.queue = (s.queue || []).filter(h => h !== hash);\ns.removed = [...(s.removed || []), { hash, at: new Date().toISOString() }].slice(-200);\ns.shown = null;\nreturn [{ json: { ok: true, removed: hash, total: s.photos.length,\n  message: 'Removed. The frame will change at its next refresh.' } }];"
+      },
+      "id": "f5b8d9bd-04ca-5854-8864-187da7442aa8",
+      "name": "Frame: drop photo on wall",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dbe13c38-e639-5c04-8b79-62776164500c",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "05dc2d28-3f2b-5ef9-a621-f45ea8d5a8ef",
+      "name": "Frame: removed something?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Shuffled rotation without repeats until every photo has been shown.\n// New uploads are put at the front of the queue so they appear next.\nconst s = $getWorkflowStaticData('global');\ns.photos = s.photos || [];\ns.queue = (s.queue || []).filter(h => s.photos.includes(h));\nif (s.photos.length === 0) return [{ json: { hash: null } }];           // nothing yet: keep current image\nif (s.queue.length === 0) {\n  let deck = s.photos.filter(h => h !== s.current);\n  if (deck.length === 0) deck = [...s.photos];\n  for (let i = deck.length - 1; i > 0; i--) {\n    const j = Math.floor(Math.random() * (i + 1));\n    [deck[i], deck[j]] = [deck[j], deck[i]];\n  }\n  s.queue = deck;\n}\nconst hash = s.queue.shift();\nreturn [{ json: { hash } }];"
+      },
+      "id": "9c136083-736f-57b4-9f31-853f01667d3d",
+      "name": "Frame: pick next photo (after removal)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/share/n8n/frame/ready/{{ $json.hash }}.png",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "id": "5af35fe4-4050-5cdb-9bef-84cabd948d93",
+      "name": "Frame: read prepared photo (after removal)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        800,
+        1500
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8776ab07-9479-5490-826b-3d32fb6fd50a",
+              "leftValue": "={{ $binary.data !== undefined && $binary.data.fileSize !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "151dfb1f-d46e-5375-a6fa-f1cb3761a3f8",
+      "name": "Frame: photo file present? (after removal)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        1660
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/share/n8n/display/inkplate.png",
+        "options": {}
+      },
+      "id": "d616f46a-e038-58fe-9000-cce46c405985",
+      "name": "Inkplate: publish inkplate.png (after removal)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        1452
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\ns.current = $('Frame: pick next photo (after removal)').first().json.hash;\ns.lastPublished = new Date().toISOString();\nreturn [{ json: { ...$('Frame: pick next photo (after removal)').first().json, published: s.current } }];"
+      },
+      "id": "890e33c0-adbb-59b4-844b-a2c03dd590bf",
+      "name": "Frame: remember published (after removal)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        1452
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// The prepared file is gone; drop it from the collection rather than fail forever.\nconst s = $getWorkflowStaticData('global');\nconst hash = $('Frame: pick next photo (after removal)').first().json.hash;\nif (hash) {\n  s.photos = (s.photos || []).filter(h => h !== hash);\n  s.missing = [...(s.missing || []), hash].slice(-50);\n}\nreturn [{ json: {} }];"
+      },
+      "id": "10f921fd-7ba2-57d7-8efd-94de4a9856f3",
+      "name": "Frame: forget missing photo (after removal)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        1596
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Frame: drop photo on wall').first().json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ad26bf1c-b5c2-5888-8db6-481535d3228a",
+      "name": "Frame: respond removed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1472,
+        1500
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "frame/status",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "id": "cf97eb13-4666-5b98-86f5-7ce4fbf587f6",
+      "name": "Frame: GET /frame/status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        1800
+      ],
+      "webhookId": "a46e6e78-ef08-5122-9d90-0eabf3d67020",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_ME",
+          "name": "Frame upload token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $getWorkflowStaticData('global');\nreturn [{ json: { photos: (s.photos || []).length, queued: (s.queue || []).length,\n  current: s.current || null, shown: s.shown || null, lastPublished: s.lastPublished || null,\n  lastFetched: s.lastFetched || null, lastUpload: s.lastUpload || null,\n  removed: (s.removed || []).length, missing: s.missing || [] } }];"
+      },
+      "id": "9fc4d167-b4c1-5596-8d2a-a45c162690d4",
+      "name": "Frame: status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "fd909033-1400-5c07-941c-83511023a51b",
+      "name": "Frame: respond status",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        352,
+        1800
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Wake button on the frame requests ?next=1: advance to the next photo and serve it.\n// Plain requests (timer wakes) pass through untouched.\nconst s = $getWorkflowStaticData('global');\nconst q = $input.first().json.query || {};\nif (!q.next) return [{ json: { hash: null } }];\ns.photos = s.photos || [];\nif (s.photos.length === 0) return [{ json: { hash: null } }];\nconst now = Date.now();\n// The firmware retries a failed download up to 3x; don't skip photos on retries.\nif (s.lastAdvance && now - s.lastAdvance.at < 60000 && s.photos.includes(s.lastAdvance.hash))\n  return [{ json: { hash: s.lastAdvance.hash, repeat: true } }];\ns.queue = (s.queue || []).filter(h => s.photos.includes(h));\nif (s.queue.length === 0) {\n  let deck = s.photos.filter(h => h !== s.current);\n  if (deck.length === 0) deck = [...s.photos];\n  for (let i = deck.length - 1; i > 0; i--) {\n    const j = Math.floor(Math.random() * (i + 1));\n    [deck[i], deck[j]] = [deck[j], deck[i]];\n  }\n  s.queue = deck;\n}\nlet hash = s.queue.shift();\nif (hash === s.current && s.photos.length > 1) {   // never \"advance\" to the same photo\n  if (s.queue.length === 0) s.queue = s.photos.filter(h => h !== hash);\n  s.queue.push(hash);\n  hash = s.queue.shift();\n}\ns.lastAdvance = { hash, at: now };\nreturn [{ json: { hash } }];"
+      },
+      "id": "b418ed14-9317-4b53-aa23-49649ae4ed29",
+      "name": "Frame: advance if requested",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        100,
+        2100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "357ddfe0-ccac-433f-8dbe-eb4861c4eeb4",
+              "leftValue": "={{ $json.hash !== null && $json.hash !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "24e8c2e6-9571-4294-921c-f21afd70701d",
+      "name": "Frame: advance requested?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        2100
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "=/share/n8n/frame/ready/{{ $json.hash }}.png",
+        "options": {
+          "dataPropertyName": "data"
+        }
+      },
+      "id": "4a2fa23c-4ebe-44c9-bbc1-71bcb88b9064",
+      "name": "Frame: read prepared photo (wake)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        540,
+        2100
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b3d890d0-b8c1-498a-9484-8fdf825bc491",
+              "leftValue": "={{ $binary.data !== undefined && $binary.data.fileSize !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8f26bc76-f6a7-40b0-a555-39c5f9b56f28",
+      "name": "Frame: wake photo file present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        2100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/share/n8n/display/inkplate.png",
+        "options": {}
+      },
+      "id": "8722a94d-9a94-4e60-a56d-9b85d586faf8",
+      "name": "Inkplate: publish inkplate.png (wake)",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        980,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Binary comes from the read step (the file-write node does not reliably pass it on).\nconst s = $getWorkflowStaticData('global');\nconst r = $('Frame: read prepared photo (wake)').first();\nconst hash = $('Frame: advance if requested').first().json.hash;\ns.current = hash; s.shown = hash;\ns.lastPublished = new Date().toISOString(); s.lastFetched = s.lastPublished;\nreturn [{ json: { hash }, binary: r.binary }];"
+      },
+      "id": "b08cc998-43e8-4aee-a79e-e18fab066830",
+      "name": "Frame: remember wake photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "binary",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "image/png"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "276ccb1c-d0fd-49db-bde6-bfd5c588a2b9",
+      "name": "Inkplate: respond PNG (wake)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1420,
+        2000
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepared file is gone: drop it, then let the normal path serve the current image.\nconst s = $getWorkflowStaticData('global');\nconst hash = $('Frame: advance if requested').first().json.hash;\ns.photos = (s.photos || []).filter(h => h !== hash);\ns.queue = (s.queue || []).filter(h => h !== hash);\ns.missing = [...(s.missing || []), hash].slice(-50);\nreturn [{ json: {} }];"
+      },
+      "id": "d3ffb788-fa47-4173-8932-b6f7cf416adc",
+      "name": "Frame: forget missing wake photo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        2200
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Radar: every 10 min": {
+      "main": [
+        [
+          {
+            "node": "Radar: download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar: download": {
+      "main": [
+        [
+          {
+            "node": "Radar: resize 256x256 PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar: resize 256x256 PNG": {
+      "main": [
+        [
+          {
+            "node": "Radar: save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar: GET /display/radar_gray.png": {
+      "main": [
+        [
+          {
+            "node": "Radar: read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar: read": {
+      "main": [
+        [
+          {
+            "node": "Radar: image present?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Radar: respond 503",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Radar: image present?": {
+      "main": [
+        [
+          {
+            "node": "Radar: respond PNG",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Radar: respond 503",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: GET /display/inkplate.png": {
+      "main": [
+        [
+          {
+            "node": "Frame: advance if requested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: read": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: image present?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inkplate: respond 503",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: pick next photo": {
+      "main": [
+        [
+          {
+            "node": "Frame: read prepared photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: read prepared photo": {
+      "main": [
+        [
+          {
+            "node": "Frame: photo file present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: photo file present?": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: publish inkplate.png",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Frame: forget missing photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: publish inkplate.png": {
+      "main": [
+        [
+          {
+            "node": "Frame: remember published",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: every 20 min": {
+      "main": [
+        [
+          {
+            "node": "Frame: pick next photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: image present?": {
+      "main": [
+        [
+          {
+            "node": "Frame: note served photo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inkplate: respond 503",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: note served photo": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: respond PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: POST /frame/upload": {
+      "main": [
+        [
+          {
+            "node": "Frame: check upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: check upload": {
+      "main": [
+        [
+          {
+            "node": "Frame: upload valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: upload valid?": {
+      "main": [
+        [
+          {
+            "node": "Frame: fingerprint",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Frame: respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: fingerprint": {
+      "main": [
+        [
+          {
+            "node": "Frame: already have it?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: already have it?": {
+      "main": [
+        [
+          {
+            "node": "Frame: duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Frame: respond duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Frame: save original",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: save original": {
+      "main": [
+        [
+          {
+            "node": "Frame: fit inside 1600x1200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: fit inside 1600x1200": {
+      "main": [
+        [
+          {
+            "node": "Frame: measure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: measure": {
+      "main": [
+        [
+          {
+            "node": "Frame: centre offsets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: centre offsets": {
+      "main": [
+        [
+          {
+            "node": "Frame: pad to 1600x1200 PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: pad to 1600x1200 PNG": {
+      "main": [
+        [
+          {
+            "node": "Frame: save prepared photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: save prepared photo": {
+      "main": [
+        [
+          {
+            "node": "Frame: add to rotation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: add to rotation": {
+      "main": [
+        [
+          {
+            "node": "Frame: respond added",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: POST /frame/remove-current": {
+      "main": [
+        [
+          {
+            "node": "Frame: drop photo on wall",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: drop photo on wall": {
+      "main": [
+        [
+          {
+            "node": "Frame: removed something?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: pick next photo (after removal)": {
+      "main": [
+        [
+          {
+            "node": "Frame: read prepared photo (after removal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: read prepared photo (after removal)": {
+      "main": [
+        [
+          {
+            "node": "Frame: photo file present? (after removal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: photo file present? (after removal)": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: publish inkplate.png (after removal)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Frame: forget missing photo (after removal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: publish inkplate.png (after removal)": {
+      "main": [
+        [
+          {
+            "node": "Frame: remember published (after removal)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: removed something?": {
+      "main": [
+        [
+          {
+            "node": "Frame: pick next photo (after removal)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Frame: respond removed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: remember published (after removal)": {
+      "main": [
+        [
+          {
+            "node": "Frame: respond removed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: forget missing photo (after removal)": {
+      "main": [
+        [
+          {
+            "node": "Frame: respond removed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: GET /frame/status": {
+      "main": [
+        [
+          {
+            "node": "Frame: status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: status": {
+      "main": [
+        [
+          {
+            "node": "Frame: respond status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: advance if requested": {
+      "main": [
+        [
+          {
+            "node": "Frame: advance requested?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: advance requested?": {
+      "main": [
+        [
+          {
+            "node": "Frame: read prepared photo (wake)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Inkplate: read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: read prepared photo (wake)": {
+      "main": [
+        [
+          {
+            "node": "Frame: wake photo file present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: wake photo file present?": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: publish inkplate.png (wake)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Frame: forget missing wake photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inkplate: publish inkplate.png (wake)": {
+      "main": [
+        [
+          {
+            "node": "Frame: remember wake photo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: remember wake photo": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: respond PNG (wake)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Frame: forget missing wake photo": {
+      "main": [
+        [
+          {
+            "node": "Inkplate: read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
