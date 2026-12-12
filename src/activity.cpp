@@ -209,7 +209,23 @@ void runActivities(void *params)
 
             if (WiFi.isConnected())
             {
-                rendered = drawImageFromURL(plateCfg.imageUrl);
+                // Wake button: ask the server to advance to the next photo by
+                // appending ?next=1 to this request only. The stored Image URL
+                // is untouched, and the different URL also forces an
+                // unconditional GET past the ETag cache.
+                if (wakeButtonBoot)
+                {
+                    wakeButtonBoot = false;
+                    char nextUrl[sizeof(plateCfg.imageUrl) + 8];
+                    snprintf(nextUrl, sizeof(nextUrl), "%s%cnext=1", plateCfg.imageUrl,
+                             strchr(plateCfg.imageUrl, '?') ? '&' : '?');
+                    Serial.printf("[ACTIVITY] wake button: requesting next image\n");
+                    rendered = drawImageFromURL(nextUrl);
+                }
+                else
+                {
+                    rendered = drawImageFromURL(plateCfg.imageUrl);
+                }
             }
 
             if (!rendered)

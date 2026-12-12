@@ -178,6 +178,26 @@ void checkSleep(void *parameter)
             continue; // reset waiting
         }
 
+        // Maintenance window: stay up (WiFi, MQTT, OTA listener) for a bounded
+        // time so an OTA upload can be started, then clear the flag and sleep.
+        if (plateCfg.maintenance)
+        {
+            static unsigned long maintStart = 0;
+            if (maintStart == 0)
+            {
+                maintStart = millis();
+                Serial.printf("[SLEEP] maintenance window open for %d s%s\n", MAINTENANCE_WINDOW_SEC,
+                              plateCfg.enableOta ? "" : " (WARNING: OTA is disabled in config)");
+            }
+            if ((millis() - maintStart) < (unsigned long)MAINTENANCE_WINDOW_SEC * SECOND)
+            {
+                vTaskDelay(SECOND / portTICK_PERIOD_MS);
+                continue;
+            }
+            Serial.println("[SLEEP] maintenance window closed");
+            mqttClearMaintenance();
+        }
+
         startActivity(NONE);
         waitForOTA(); // dont sleep if there is an OTA being performed
         printDebugStackSpace();

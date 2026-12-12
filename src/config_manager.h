@@ -22,6 +22,12 @@ struct HomePlateConfig {
     // of sleeping between renders. Intended for externally-powered devices —
     // on battery it will flatten the pack in well under a day.
     bool alwaysOn;
+    // Maintenance window: when set (via the HA switch, retained so a sleeping
+    // frame sees it on its next wake) the frame stays awake for
+    // MAINTENANCE_WINDOW_SEC so an OTA upload can be started, then clears the
+    // flag itself. Deliberately RAM-only: never saved to NVS, so a flat battery
+    // or reboot can't leave it stuck on.
+    bool maintenance;
 
     // Content
     char imageUrl[257];

@@ -17,6 +17,9 @@ extern void vApplicationStackOverflowHook(xTaskHandle *pxTask,
 
 extern Inkplate display;
 extern bool sleepBoot;
+// True when this boot was caused by the physical Wake button (deep-sleep EXT0).
+// Consumed by the HomeAssistant activity to request the next photo.
+extern bool wakeButtonBoot;
 extern bool portalSaveReboot;
 extern uint bootCount, activityCount, timeToSleep;
 
@@ -253,6 +256,9 @@ bool mqttRunning();
 void sendMQTTStatus();
 void startMQTTStatusTask();
 void mqttSendLowBatteryAlert(double voltage);
+// Turn the maintenance switch off and clear its retained /set so the next wake
+// doesn't open another window.
+void mqttClearMaintenance();
 
 // OTA
 void startOTATask();
@@ -399,5 +405,9 @@ private:
 // MIN_ACTIVITY_RESTART_SECS, whose debounce would otherwise silently drop the
 // refresh, and a backstop against a zero period spinning the sleep task.
 #define ALWAYS_ON_MIN_PERIOD_SEC 10
+
+// How long a maintenance window (HA "Maintenance Window" switch) keeps the
+// frame awake and reachable for OTA before it clears itself and sleeps.
+#define MAINTENANCE_WINDOW_SEC 600
 
 

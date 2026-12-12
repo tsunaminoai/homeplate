@@ -119,6 +119,7 @@ void loadConfig()
     plateCfg.sleepMinutes = TIME_TO_SLEEP_MIN;
     plateCfg.quickSleepSec = TIME_TO_QUICK_SLEEP_SEC;
     plateCfg.alwaysOn = ALWAYS_ON;
+    plateCfg.maintenance = false;
     strlcpy(plateCfg.imageUrl, IMAGE_URL, sizeof(plateCfg.imageUrl));
     strlcpy(plateCfg.defaultActivityStr, DEFAULT_ACTIVITY_STR, sizeof(plateCfg.defaultActivityStr));
     strlcpy(plateCfg.trmnlUrl, TRMNL_URL, sizeof(plateCfg.trmnlUrl));

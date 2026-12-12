@@ -517,6 +517,7 @@ static const ConfigEntity configEntities[] = {
   // key            name                   icon                            comp              type         valPtr                            valSize                                  min max    unit   options       sens   applyFn        diag
   {"sleep_min",    "Sleep Minutes",       "mdi:timer-sand",               HC_NUMBER,        CT_U16,      &plateCfg.sleepMinutes,           0,                                       1, 1440,  "min", nullptr,      false, nullptr,       false},
   {"quick_sleep",  "Quick Sleep Seconds", "mdi:timer",                    HC_NUMBER,        CT_U16,      &plateCfg.quickSleepSec,          0,                                       0, 86400, "s",   nullptr,      false, nullptr,       false},
+  {"maintenance",  "Maintenance Window",  "mdi:wrench-clock",             HC_SWITCH,        CT_BOOL,     &plateCfg.maintenance,            0,                                       0, 0,     nullptr, nullptr,      false, nullptr,       false},
   {"always_on",    "Always On",           "mdi:power-plug",               HC_SWITCH,        CT_BOOL,     &plateCfg.alwaysOn,               0,                                       0, 0,     nullptr, nullptr,      false, nullptr,       false},
   {"def_activity", "Default Activity",    "mdi:application",              HC_SELECT,        CT_ENUM_STR, plateCfg.defaultActivityStr,      sizeof(plateCfg.defaultActivityStr),     0, 0,     nullptr, activityOpts, false, nullptr,       false},
   {"image_url",    "Image URL",           "mdi:link-variant",             HC_TEXT,          CT_STR,      plateCfg.imageUrl,                sizeof(plateCfg.imageUrl),               0, 0,     nullptr, nullptr,      false, nullptr,       false},
@@ -863,6 +864,23 @@ static void subscribeConfigCommands()
   }
   mqttClient.subscribe(btnRebootTopic, 1);
   mqttClient.subscribe(btnSetupTopic, 1);
+}
+
+void mqttClearMaintenance()
+{
+  plateCfg.maintenance = false;
+  if (!mqttClient.connected())
+    return;
+  for (size_t i = 0; i < configEntitiesCount; i++)
+  {
+    if (strcmp(configEntities[i].key, "maintenance") != 0)
+      continue;
+    char cmdTopic[128];
+    cfgCmdTopic(cmdTopic, sizeof(cmdTopic), "maintenance");
+    mqttClient.publish(cmdTopic, 1, true, ""); // clear retained ON
+    publishConfigState(configEntities[i]);     // report OFF
+    vTaskDelay(500 / portTICK_PERIOD_MS);      // let QoS1 go out before WiFi drops
+  }
 }
 
 // Return true if the topic was handled by the config command dispatcher.

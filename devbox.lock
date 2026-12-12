@@ -2,127 +2,99 @@
   "lockfile_version": "1",
   "packages": {
     "github:NixOS/nixpkgs/nixpkgs-unstable": {
-      "last_modified": "2026-10-07T09:43:42Z",
-      "resolved": "github:NixOS/nixpkgs/39ad350a0602fa0a58a544344e3e9187526ea45c?lastModified=1791366222&narHash=sha256-o0N4g6uSOIppU7CGToNvGlMf5vC%2BB6O6ukFHKY%2FTKOY%3D"
+      "last_modified": "2026-12-10T05:00:50Z",
+      "resolved": "github:NixOS/nixpkgs/aa994752b26810444f71141fd14eb427c0748824?lastModified=1796878850&narHash=sha256-TlmpqH6o1ciXoNPdBIHY8RT2AiH9EOpE5wBr7PCz4eI%3D"
     },
     "platformio@latest": {
-      "last_modified": "2026-08-27T07:16:00Z",
-      "resolved": "github:NixOS/nixpkgs/c27cdad491a991b11ed731760aa2ef8db0cb0410#platformio",
+      "last_modified": "2026-12-10T05:00:50Z",
+      "resolved": "github:NixOS/nixpkgs/aa994752b26810444f71141fd14eb427c0748824#platformio",
       "source": "devbox-search",
-      "version": "6.1.19",
+      "version": "6.2.0",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/zmjdg8m4xxlfh92qi6lis0qbq166ayzc-platformio-6.1.19",
+              "path": "/nix/store/84682rzfq1b46i8nhznhba4ya6mkhj21-platformio-6.2.0",
               "default": true
             },
             {
               "name": "dist",
-              "path": "/nix/store/qbld6d0k1j6hidfh742zg4rc40v0fy21-platformio-6.1.19-dist"
+              "path": "/nix/store/iy6a2h1i50dz2mvg0sxbhgc7svf20xl8-platformio-6.2.0-dist"
             },
             {
               "name": "udev",
-              "path": "/nix/store/z9qnbaphj655qh61ipv4ya1g2r982rwc-platformio-6.1.19-udev"
+              "path": "/nix/store/2l3plvis1y8xqg7nbm39wz22x89wh7hb-platformio-6.2.0-udev"
             }
           ],
-          "store_path": "/nix/store/zmjdg8m4xxlfh92qi6lis0qbq166ayzc-platformio-6.1.19"
+          "store_path": "/nix/store/84682rzfq1b46i8nhznhba4ya6mkhj21-platformio-6.2.0"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/ihsab4j7ahiypi31xhxpmz0vhl5p5q1m-platformio-6.1.19",
+              "path": "/nix/store/qaj02ilvcdm4zv92snws593xc2dfhlqq-platformio-6.2.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/ihsab4j7ahiypi31xhxpmz0vhl5p5q1m-platformio-6.1.19"
-        },
-        "x86_64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/iffdcacr1v0zpbhzwrrym3700jp988zx-platformio-6.1.19",
-              "default": true
-            },
-            {
-              "name": "dist",
-              "path": "/nix/store/zzdigjbh2jqlk0ybbwadjs39axijvkaa-platformio-6.1.19-dist"
-            },
-            {
-              "name": "udev",
-              "path": "/nix/store/xxy2licz5y7n556r03chw9r76dd7sjzk-platformio-6.1.19-udev"
-            }
-          ],
-          "store_path": "/nix/store/iffdcacr1v0zpbhzwrrym3700jp988zx-platformio-6.1.19"
+          "store_path": "/nix/store/qaj02ilvcdm4zv92snws593xc2dfhlqq-platformio-6.2.0"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/xdvqw2zi3hdjq3pmda8d6625xz9i914b-platformio-6.1.19",
+              "path": "/nix/store/41rh12cr4hc8b58c3zp4vg4zfbikfw5j-platformio-6.2.0",
               "default": true
             }
           ],
-          "store_path": "/nix/store/xdvqw2zi3hdjq3pmda8d6625xz9i914b-platformio-6.1.19"
+          "store_path": "/nix/store/41rh12cr4hc8b58c3zp4vg4zfbikfw5j-platformio-6.2.0"
         }
       }
     },
     "python3@latest": {
-      "last_modified": "2025-01-06T03:40:18Z",
-      "plugin_version": "0.0.5",
-      "resolved": "github:NixOS/nixpkgs/3df3c47c19dc90fec35359e89ffb52b34d2b0e94#python3",
+      "last_modified": "2026-12-10T05:00:50Z",
+      "plugin_version": "0.0.4",
+      "resolved": "github:NixOS/nixpkgs/aa994752b26810444f71141fd14eb427c0748824#python3",
       "source": "devbox-search",
-      "version": "3.12.8",
+      "version": "3.14.10",
       "systems": {
         "aarch64-darwin": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/8zc3wcplydp8gsxms24scpzdca438dk5-python3-3.12.8",
+              "path": "/nix/store/8300vahrrhky5gal8kxgxgaqjc1rwwpv-python3-3.14.10",
               "default": true
             }
           ],
-          "store_path": "/nix/store/8zc3wcplydp8gsxms24scpzdca438dk5-python3-3.12.8"
+          "store_path": "/nix/store/8300vahrrhky5gal8kxgxgaqjc1rwwpv-python3-3.14.10"
         },
         "aarch64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/66pn6ysmvx675061xaq2vz93s9vdc5p4-python3-3.12.8",
+              "path": "/nix/store/01kb7mraj8vbb2cyi8vg0l58swpxsk8m-python3-3.14.10",
               "default": true
             },
             {
               "name": "debug",
-              "path": "/nix/store/brcg3a34fi45ffky63g5pqd22sksvq13-python3-3.12.8-debug"
+              "path": "/nix/store/q1rjwk0202zbdqh0048q3r22q4gziygm-python3-3.14.10-debug"
             }
           ],
-          "store_path": "/nix/store/66pn6ysmvx675061xaq2vz93s9vdc5p4-python3-3.12.8"
-        },
-        "x86_64-darwin": {
-          "outputs": [
-            {
-              "name": "out",
-              "path": "/nix/store/fpmkmdzgd1q7kqadc7czcjdhjj7bsc0i-python3-3.12.8",
-              "default": true
-            }
-          ],
-          "store_path": "/nix/store/fpmkmdzgd1q7kqadc7czcjdhjj7bsc0i-python3-3.12.8"
+          "store_path": "/nix/store/01kb7mraj8vbb2cyi8vg0l58swpxsk8m-python3-3.14.10"
         },
         "x86_64-linux": {
           "outputs": [
             {
               "name": "out",
-              "path": "/nix/store/c9m6yd8fg1flz2j5r4bif1ib5j20a0cy-python3-3.12.8",
+              "path": "/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10",
               "default": true
             },
             {
               "name": "debug",
-              "path": "/nix/store/cicfrcjr8pky8qd0gxw0x84ynyviy6b5-python3-3.12.8-debug"
+              "path": "/nix/store/gn96xfgilc999agb2j35d3infkisa7xb-python3-3.14.10-debug"
             }
           ],
-          "store_path": "/nix/store/c9m6yd8fg1flz2j5r4bif1ib5j20a0cy-python3-3.12.8"
+          "store_path": "/nix/store/b27pfnr0b9d0xqjfasrh6nr0lwpfp4zl-python3-3.14.10"
         }
       }
     }

@@ -13,6 +13,7 @@ const GFXfont *fonts[] = {&FONT_SPLASH, &FONT_TITLE, &FONT_HEADING, &FONT_BODY, 
 const size_t fontsCount = sizeof(fonts) / sizeof(fonts[0]);
 
 bool sleepBoot = false;
+bool wakeButtonBoot = false;
 // True only when this boot immediately follows a config-portal save (consumed
 // from an NVS flag below). Used by the MQTT config handler to clear stale
 // retained /set commands after a portal save without clobbering pending HA
@@ -38,6 +39,9 @@ void setup()
     inkplateMutexInit();
 
     sleepBoot = (rtc_get_reset_reason(0) == DEEPSLEEP_RESET); // test for deep sleep wake
+    wakeButtonBoot = sleepBoot && (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_EXT0);
+    if (wakeButtonBoot)
+        Serial.println("[SETUP] woken by Wake button, will request next image");
     // Consume the portal-save flag once per boot (before the MQTT task starts).
     portalSaveReboot = consumePortalSavedFlag();
 
