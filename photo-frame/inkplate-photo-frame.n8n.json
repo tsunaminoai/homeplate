@@ -57,7 +57,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "format": "png"
+        }
       },
       "id": "f08e849d-3e07-4475-ad50-75ce9d1954c9",
       "name": "Radar: resize 256x256 PNG",
